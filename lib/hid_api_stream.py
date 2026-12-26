@@ -68,6 +68,13 @@ class HidApiStream(Stream):
     def write(self, data):
         self.handle.write(data)
 
+    # Reads a HID feature report. Returns the report bytes including the report id.
+    #
+    # report_id [int] Feature report id to request
+    # size [int] Maximum report size including the report id byte
+    def get_feature_report(self, report_id, size):
+        return bytes(self.handle.get_feature_report(report_id, size))
+
     # Connects the stream
     def connect(self):
         devices = hid.enumerate(self.vendor_id, self.product_id)

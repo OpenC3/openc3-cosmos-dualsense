@@ -1,0 +1,81 @@
+# All output report commands are defined in the 32 byte USB output report 0x05 layout.
+# Each one must be exactly 32 bytes so dualshock4_protocol.py (a BRIDGE_PROTOCOL running
+# next to the device) can split the byte stream back into reports. When connected over
+# Bluetooth it wraps them in output report 0x11 with the required header and CRC32.
+#
+# The controller only applies the fields whose VALID flag bits are set, so each
+# command below only enables the flags for the fields it changes.
+
+COMMAND DUALSHOCK4 SET_LIGHTBAR LITTLE_ENDIAN "Sets the lightbar color"
+  ID_PARAMETER REPORT_ID 0 8 UINT 0x05 0x05 0x05 "Output report"
+    HIDDEN
+  PARAMETER LIGHTBAR_ENABLE 14 1 UINT 1 1 1 "Lightbar control enable"
+    HIDDEN
+  PARAMETER RED 48 8 UINT 0 255 0
+  PARAMETER GREEN 56 8 UINT 0 255 0
+  PARAMETER BLUE 64 8 UINT 0 255 255
+  PARAMETER PADDING 248 8 UINT 0 0 0 "Pads the output report to 32 bytes"
+    HIDDEN
+
+COMMAND DUALSHOCK4 SET_LIGHTBAR_BLINK LITTLE_ENDIAN "Blinks the lightbar. Set both times to 0 to stop blinking"
+  ID_PARAMETER REPORT_ID 0 8 UINT 0x05 0x05 0x05 "Output report"
+    HIDDEN
+  PARAMETER BLINK_ENABLE 13 1 UINT 1 1 1 "Lightbar blink control enable"
+    HIDDEN
+  PARAMETER ON_TIME 72 8 UINT 0 255 50 "Time on in 10ms units (255 = 2.55s)"
+  PARAMETER OFF_TIME 80 8 UINT 0 255 50 "Time off in 10ms units (255 = 2.55s)"
+  PARAMETER PADDING 248 8 UINT 0 0 0 "Pads the output report to 32 bytes"
+    HIDDEN
+
+COMMAND DUALSHOCK4 SET_RUMBLE LITTLE_ENDIAN "Sets the rumble motors. Send 0 0 to stop"
+  ID_PARAMETER REPORT_ID 0 8 UINT 0x05 0x05 0x05 "Output report"
+    HIDDEN
+  PARAMETER MOTOR_ENABLE 15 1 UINT 1 1 1 "Rumble control enable"
+    HIDDEN
+  PARAMETER RIGHT 32 8 UINT 0 255 0 "Right (weak / high frequency) motor"
+  PARAMETER LEFT 40 8 UINT 0 255 0 "Left (strong / low frequency) motor"
+  PARAMETER PADDING 248 8 UINT 0 0 0 "Pads the output report to 32 bytes"
+    HIDDEN
+
+COMMAND DUALSHOCK4 SET_STATE LITTLE_ENDIAN "Full output report with every field. Only fields whose ENABLE flag is set are applied by the controller"
+  APPEND_ID_PARAMETER REPORT_ID 8 UINT 0x05 0x05 0x05 "Output report"
+    HIDDEN
+  # Valid flag 0
+  APPEND_PARAMETER SPEAKER_VOLUME_ENABLE 1 UINT 0 1 0
+  APPEND_PARAMETER MIC_VOLUME_ENABLE 1 UINT 0 1 0
+  APPEND_PARAMETER HEADPHONE_RIGHT_VOLUME_ENABLE 1 UINT 0 1 0
+  APPEND_PARAMETER HEADPHONE_LEFT_VOLUME_ENABLE 1 UINT 0 1 0
+  APPEND_PARAMETER VALID_FLAG0_RESERVED 1 UINT 0 1 0
+  APPEND_PARAMETER LIGHTBAR_BLINK_ENABLE 1 UINT 0 1 0
+  APPEND_PARAMETER LIGHTBAR_ENABLE 1 UINT 0 1 0
+  APPEND_PARAMETER MOTOR_ENABLE 1 UINT 0 1 0
+  APPEND_PARAMETER VALID_FLAG1 8 UINT 0 255 0
+  APPEND_PARAMETER RESERVED1 8 UINT 0 255 0
+  APPEND_PARAMETER MOTOR_RIGHT 8 UINT 0 255 0 "Right (weak / high frequency) rumble motor"
+  APPEND_PARAMETER MOTOR_LEFT 8 UINT 0 255 0 "Left (strong / low frequency) rumble motor"
+  APPEND_PARAMETER LIGHTBAR_RED 8 UINT 0 255 0
+  APPEND_PARAMETER LIGHTBAR_GREEN 8 UINT 0 255 0
+  APPEND_PARAMETER LIGHTBAR_BLUE 8 UINT 0 255 0
+  APPEND_PARAMETER LIGHTBAR_BLINK_ON 8 UINT 0 255 0 "Time on in 10ms units"
+  APPEND_PARAMETER LIGHTBAR_BLINK_OFF 8 UINT 0 255 0 "Time off in 10ms units"
+  APPEND_PARAMETER RESERVED2 64 BLOCK 0x0000000000000000
+  APPEND_PARAMETER HEADPHONE_LEFT_VOLUME 8 UINT 0 255 0
+  APPEND_PARAMETER HEADPHONE_RIGHT_VOLUME 8 UINT 0 255 0
+  APPEND_PARAMETER MIC_VOLUME 8 UINT 0 255 0
+  APPEND_PARAMETER SPEAKER_VOLUME 8 UINT 0 255 0
+  APPEND_PARAMETER RESERVED3 72 BLOCK 0x000000000000000000
+
+# Feature report requests. dualshock4_protocol.py performs a HID GET_FEATURE_REPORT
+# (using the Bluetooth report id where it differs) and returns the result as the
+# matching telemetry packet.
+COMMAND DUALSHOCK4 GET_CALIBRATION BIG_ENDIAN "Reads the motion sensor calibration (CALIBRATION packet). Also enables full reports over Bluetooth"
+  ID_PARAMETER REPORT_ID 0 8 UINT 0x02 0x02 0x02 "Feature report"
+    HIDDEN
+
+COMMAND DUALSHOCK4 GET_PAIRING_INFO BIG_ENDIAN "Reads the controller and host MAC addresses (PAIRING_INFO packet). USB only"
+  ID_PARAMETER REPORT_ID 0 8 UINT 0x12 0x12 0x12 "Feature report"
+    HIDDEN
+
+COMMAND DUALSHOCK4 GET_FIRMWARE_INFO BIG_ENDIAN "Reads the controller firmware information (FIRMWARE_INFO packet)"
+  ID_PARAMETER REPORT_ID 0 8 UINT 0xA3 0xA3 0xA3 "Feature report"
+    HIDDEN

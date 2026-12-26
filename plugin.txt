@@ -1,15 +1,38 @@
+VARIABLE_BRIDGE
 VARIABLE dual_sense_target_name DUALSENSE
 VARIABLE dual_sense_version 5
-  VARIABLE_STATE 5 5
-  VARIABLE_STATE 4 4
+  VARIABLE_STATE "DualSense (PS5)" 5
+  VARIABLE_STATE "DualSense Edge (PS5)" 5edge
+  VARIABLE_STATE "DualShock 4 v1 (PS4)" 4
+  VARIABLE_STATE "DualShock 4 v2 (PS4)" 4v2
+VARIABLE dual_sense_serial_num None
+  VARIABLE_DISCOVERY openc3.discovery.hid_discovery 0x054C 0x05C4
+    VARIABLE_DISCOVERY_SET dual_sense_version 4
+  VARIABLE_DISCOVERY openc3.discovery.hid_discovery 0x054C 0x09CC
+    VARIABLE_DISCOVERY_SET dual_sense_version 4v2
+  VARIABLE_DISCOVERY openc3.discovery.hid_discovery 0x054C 0x0CE6
+    VARIABLE_DISCOVERY_SET dual_sense_version 5
+  VARIABLE_DISCOVERY openc3.discovery.hid_discovery 0x054C 0x0DF2
+    VARIABLE_DISCOVERY_SET dual_sense_version 5edge
 
+<% if dual_sense_version == "5" or dual_sense_version == "5edge" %>
 TARGET DUALSENSE <%= dual_sense_target_name %>
 
-<% if dual_sense_version == "4" %>
-INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C 0x05C4
+# Read size must hold the 78 byte Bluetooth input report
+INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C <%= dual_sense_version == "5edge" ? "0x0DF2" : "0x0CE6" %> <%= dual_sense_serial_num %> 128
+  # Runs on the bridge host next to the device: handles USB vs Bluetooth report formats,
+  # CRCs and feature reports
+  BRIDGE_PROTOCOL READ_WRITE dualsense_protocol.py
 <% else %>
-INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C 0x0CE6
+TARGET DUALSHOCK4 <%= dual_sense_target_name %>
+
+# Read size must hold the 78 byte Bluetooth input report
+INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C <%= dual_sense_version == "4" ? "0x05C4" : "0x09CC" %> <%= dual_sense_serial_num %> 128
+  # Runs on the bridge host next to the device: handles USB vs Bluetooth report formats,
+  # CRCs and feature reports
+  BRIDGE_PROTOCOL READ_WRITE dualshock4_protocol.py
 <% end %>
-  PROTOCOL READ_WRITE openc3/interfaces/protocols/fixed_protocol.py 10
+  # Reframes the byte stream from the bridge. All packets are identified by the first byte
+  PROTOCOL READ_WRITE openc3/interfaces/protocols/fixed_protocol.py 1
   MAP_TARGET <%= dual_sense_target_name %>
-  BRIDGE DEFAULT
+  BRIDGE <%= bridge_name %>

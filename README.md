@@ -9,3 +9,48 @@ Uses COSMOS 7.4+ Bridges
 1. Click the paperclip icon and choose your plugin.gem file
 1. Fill out plugin parameters
 1. Click Install
+
+## Supported Controllers
+
+Choose the controller with the `dual_sense_version` plugin variable (or let discovery pick it):
+
+| Setting | Controller | USB Product ID | COSMOS Target |
+| --- | --- | --- | --- |
+| 5 | DualSense (PS5) | 0x0CE6 | DUALSENSE |
+| 5edge | DualSense Edge (PS5) | 0x0DF2 | DUALSENSE |
+| 4 | DualShock 4 v1 (PS4) | 0x05C4 | DUALSHOCK4 |
+| 4v2 | DualShock 4 v2 (PS4) | 0x09CC | DUALSHOCK4 |
+
+Both work over USB or Bluetooth. Report formats, Bluetooth CRCs and feature reports are handled by
+`dualsense_protocol.py` / `dualshock4_protocol.py`, which run as a BRIDGE_PROTOCOL on the bridge host next to the controller.
+
+## DualSense Telemetry
+
+| Packet | Source |
+| --- | --- |
+| STATE | Full input report (USB 0x01 / Bluetooth 0x31): sticks, triggers, all buttons (incl. Edge paddles/Fn), gyro, accelerometer, 2-point touchpad, adaptive trigger status, battery, plug/charge status |
+| BTSTATE | Bluetooth simple input report 0x01. The plugin automatically switches Bluetooth controllers to full STATE reports |
+| CALIBRATION | Feature report 0x05 - motion sensor calibration |
+| PAIRING_INFO | Feature report 0x09 - controller MAC address |
+| FIRMWARE_INFO | Feature report 0x20 - firmware build and versions |
+
+## DualSense Commands
+
+SET_LIGHTBAR, SET_LIGHTBAR_SETUP, SET_PLAYER_LEDS, SET_MUTE_LED, SET_MIC_MUTE, SET_RUMBLE, SET_LEFT_TRIGGER,
+SET_RIGHT_TRIGGER, TRIGGERS_OFF, SET_STATE (every output report field), ENABLE_FULL_REPORTS, GET_CALIBRATION,
+GET_PAIRING_INFO, GET_FIRMWARE_INFO
+
+## DualShock 4 Telemetry
+
+| Packet | Source |
+| --- | --- |
+| STATE | Full input report (USB 0x01 / Bluetooth 0x11): sticks, triggers, buttons, gyro, accelerometer, touchpad (3 touch reports over USB, 4 over Bluetooth), battery, plug status |
+| BTSTATE | Bluetooth simple input report 0x01. The plugin automatically switches Bluetooth controllers to full STATE reports |
+| CALIBRATION | Feature report 0x02 (Bluetooth 0x05) - motion sensor calibration |
+| PAIRING_INFO | Feature report 0x12 - controller and host MAC addresses (USB only) |
+| FIRMWARE_INFO | Feature report 0xA3 - firmware build and versions |
+
+## DualShock 4 Commands
+
+SET_LIGHTBAR, SET_LIGHTBAR_BLINK, SET_RUMBLE, SET_STATE (every output report field), GET_CALIBRATION,
+GET_PAIRING_INFO, GET_FIRMWARE_INFO
