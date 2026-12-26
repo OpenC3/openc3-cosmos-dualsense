@@ -66,7 +66,10 @@ class HidApiStream(Stream):
     #
     # data [bytes] Binary data to write to the stream
     def write(self, data):
-        self.handle.write(data)
+        # Only a negative result is an error. Windows pads the data to the device's longest
+        # report, so a successful write can return more than len(data)
+        if self.handle.write(data) < 0:
+            raise RuntimeError(f"HIDAPI write failed: {self.handle.error()}")
 
     # Reads a HID feature report. Returns the report bytes including the report id.
     #
