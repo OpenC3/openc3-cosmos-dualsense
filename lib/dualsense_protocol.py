@@ -9,6 +9,7 @@
 # This file may also be used under the terms of a commercial license
 # if purchased from OpenC3, Inc.
 
+import time
 import zlib
 from collections import deque
 
@@ -50,6 +51,9 @@ class DualsenseProtocol(Protocol):
     CALIBRATION_REPORT_ID = 0x05
     FEATURE_REPORT_SIZES = {CALIBRATION_REPORT_ID: 41, 0x09: 20, 0x20: 64}
 
+    # Seconds. A failed request can block reads, so don't retry on every simple report
+    FULL_REPORTS_RETRY_DELAY = 5.0
+
     INPUT_CRC_SEED = b"\xa1"
     OUTPUT_CRC_SEED = b"\xa2"
 
@@ -66,6 +70,7 @@ class DualsenseProtocol(Protocol):
         self.bluetooth = False
         self.output_seq = 0
         self.full_reports_requested = False
+        self.full_reports_retry_time = 0.0
         self.feature_reports = deque()
         self.write_buffer = b""
 
@@ -82,9 +87,13 @@ class DualsenseProtocol(Protocol):
 
         if report_id == self.USB_INPUT_REPORT_ID and len(data) >= self.BT_SIMPLE_INPUT_REPORT_SIZE:
             self.bluetooth = True
-            if self.enable_full_reports and not self.full_reports_requested:
-                self.full_reports_requested = True
-                self.request_feature_report(self.CALIBRATION_REPORT_ID)
+            if (
+                self.enable_full_reports
+                and not self.full_reports_requested
+                and time.monotonic() >= self.full_reports_retry_time
+            ):
+                self.full_reports_requested = self.request_feature_report(self.CALIBRATION_REPORT_ID)
+                self.full_reports_retry_time = time.monotonic() + self.FULL_REPORTS_RETRY_DELAY
             return (bytes(data[: self.BT_SIMPLE_INPUT_REPORT_SIZE]), extra)
 
         if report_id == self.BT_INPUT_REPORT_ID and len(data) >= self.BT_INPUT_REPORT_SIZE:
@@ -135,15 +144,16 @@ class DualsenseProtocol(Protocol):
             self.interface.write_interface(bytes(report))
 
     # Reads a feature report and queues it to be returned by read_data. Reports are
-    # forced to their defined size so COSMOS can frame them.
+    # forced to their defined size so COSMOS can frame them. Returns whether it was read.
     def request_feature_report(self, report_id):
         size = self.FEATURE_REPORT_SIZES[report_id]
         try:
             report = self.interface.stream.get_feature_report(report_id, size)
         except Exception as error:
             Logger.error(f"{self.interface.name}: Failed to get feature report 0x{report_id:02X}: {error}")
-            return
+            return False
         if len(report) <= 0 or report[0] != report_id:
             Logger.error(f"{self.interface.name}: Invalid feature report 0x{report_id:02X} received")
-            return
+            return False
         self.feature_reports.append(report[:size].ljust(size, b"\x00"))
+        return True

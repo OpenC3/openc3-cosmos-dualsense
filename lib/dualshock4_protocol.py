@@ -101,7 +101,7 @@ class Dualshock4Protocol(DualsenseProtocol):
             report = self.interface.stream.get_feature_report(bt_report_id, bt_size)
         except Exception as error:
             Logger.error(f"{self.interface.name}: Failed to get feature report 0x{bt_report_id:02X}: {error}")
-            return
+            return False
         crc_offset = bt_size - 4
         if (
             len(report) < bt_size
@@ -110,7 +110,7 @@ class Dualshock4Protocol(DualsenseProtocol):
             != int.from_bytes(report[crc_offset:bt_size], "little")
         ):
             Logger.error(f"{self.interface.name}: Invalid feature report 0x{bt_report_id:02X} received")
-            return
+            return False
 
         size = self.FEATURE_REPORT_SIZES[report_id]
         normalized = bytearray(report[:size])
@@ -124,3 +124,4 @@ class Dualshock4Protocol(DualsenseProtocol):
                 normalized[7 + axis * 4 : 9 + axis * 4] = plus[axis * 2 : axis * 2 + 2]
                 normalized[9 + axis * 4 : 11 + axis * 4] = minus[axis * 2 : axis * 2 + 2]
         self.feature_reports.append(bytes(normalized))
+        return True
