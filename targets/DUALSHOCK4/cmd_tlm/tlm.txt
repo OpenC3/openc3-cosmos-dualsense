@@ -150,10 +150,13 @@ TELEMETRY DUALSHOCK4 STATE LITTLE_ENDIAN "Full input report (USB report 0x01 / B
   APPEND_ITEM CABLE_CONNECTED 1 UINT "USB cable connected (charging)"
     STATE FALSE 0
     STATE TRUE 1
-  APPEND_ITEM BATTERY_LEVEL 4 UINT "Battery level: 0-10 on battery, 0-11 with cable connected (11 = full)"
+  APPEND_ITEM BATTERY_LEVEL 4 UINT "Battery level: 0-10 on battery, 0-11 with cable connected (11 = full, 14 and 15 = charging error)"
+    OVERLAP
   APPEND_ITEM STATUS1 8 UINT
   APPEND_ITEM RESERVED2 8 UINT
   APPEND_ITEM NUM_TOUCH_REPORTS 8 UINT "Number of valid touch reports that follow"
+  ITEM CHARGE_STATUS 243 5 UINT "CABLE_CONNECTED and BATTERY_LEVEL as one value: 0-10 on battery, 16-26 charging, 27 full"
+    OVERLAP
   # Touch report 1 (byte 34)
   ITEM TOUCH_TIMESTAMP 272 8 UINT
   ITEM TOUCH0_INACTIVE 280 1 UINT

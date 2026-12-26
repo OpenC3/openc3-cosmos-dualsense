@@ -1,7 +1,7 @@
 # OpenC3 COSMOS DualSense Plugin
 
 This plugin provides a target and interface to connect to a Sony PS5 DualSense Controller
-Uses COSMOS 7.4+ Bridges
+Requires COSMOS 8.0 or later
 
 ## Upload plugin
 
@@ -23,6 +23,18 @@ Choose the controller with the `dual_sense_version` plugin variable (or let disc
 
 Both work over USB or Bluetooth. Report formats, Bluetooth CRCs and feature reports are handled by
 `dualsense_protocol.py` / `dualshock4_protocol.py`, which run as a BRIDGE_PROTOCOL on the bridge host next to the controller.
+
+## Ontologies
+
+Every controller implements these standard ontologies, so anything written for them works with any of the controllers:
+
+| Ontology | Packet | Source |
+| --- | --- | --- |
+| GAMEPAD | GAMEPAD_STATE | STATE, or BTSTATE until the controller switches to full reports |
+| BATTERY | BATTERY_STATUS | STATE |
+
+Items the controller doesn't have or report are null: the mute button on the DualShock 4 and in BTSTATE, and the paddles and
+function buttons on everything but the DualSense Edge.
 
 ## DualSense Telemetry
 

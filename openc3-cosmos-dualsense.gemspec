@@ -34,7 +34,7 @@ Gem::Specification.new do |s|
     "openc3_store_keywords" => "ps5, dualsense, dualsense edge, ps4, dualshock4, controller, gamepad, hid, target",
     "openc3_store_image" => "public/store_img.jpg",
     "openc3_store_access_type" => "public",
-    "openc3_cosmos_minimum_version" => "7.5.0",
+    "openc3_cosmos_minimum_version" => "8.0.0",
     "openc3_discovery" => "openc3.discovery.hid_discovery 0x054C 0x0CE6, openc3.discovery.hid_discovery 0x054C 0x0DF2, openc3.discovery.hid_discovery 0x054C 0x05C4, openc3.discovery.hid_discovery 0x054C 0x09CC"
   }
 end
