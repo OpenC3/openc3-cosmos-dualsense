@@ -109,6 +109,8 @@ class HidApiStream(Stream):
         for device in devices:
             if not self.serial_number or device["serial_number"] == self.serial_number:
                 return device["path"]
+        if not self.serial_number:
+            return None
         wanted = self.serial_number.replace(":", "").replace("-", "").upper()
         for device in devices:
             if not device["serial_number"] and self._read_address(device["path"]) == wanted:
