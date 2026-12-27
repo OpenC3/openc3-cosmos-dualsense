@@ -21,7 +21,11 @@ Choose the controller with the `dual_sense_version` plugin variable (or let disc
 | 4 | DualShock 4 v1 (PS4) | 0x05C4 | DUALSHOCK4 |
 | 4v2 | DualShock 4 v2 (PS4) | 0x09CC | DUALSHOCK4 |
 
-Both work over USB or Bluetooth. Report formats, Bluetooth CRCs and feature reports are handled by
+Both work over USB or Bluetooth. `dual_sense_serial_num` is the controller's Bluetooth address, such as
+`4C:B9:9B:D8:94:D4`, and finds it over USB too. Discovery only lists controllers which are connected over Bluetooth.
+To use the first controller found instead, set it to `None`.
+
+Report formats, Bluetooth CRCs and feature reports are handled by
 `dualsense_protocol.py` / `dualshock4_protocol.py`, which run as a BRIDGE_PROTOCOL on the bridge host next to the controller.
 
 ## Ontologies
