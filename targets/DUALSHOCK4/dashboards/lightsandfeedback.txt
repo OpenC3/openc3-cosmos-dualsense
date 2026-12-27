@@ -6,12 +6,8 @@ PANEL GAMEPAD 0 0 6 11
   TARGET <%= target_name %>
 END
 
-PANEL COMMAND 6 0 3 6 "Light bar"
-  COMMAND <%= target_name %> SET_LIGHTBAR
-  PARAMETER RED 0
-  PARAMETER GREEN 0
-  PARAMETER BLUE 255
-  SETTING CONFIRM CLICK
+PANEL LIGHT 6 0 3 6 "Light bar"
+  TARGET <%= target_name %>
 END
 
 PANEL COMMAND 9 0 3 7 "Rumble"

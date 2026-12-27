@@ -1,8 +1,13 @@
 # Ignored Items
 IGNORE_ITEM REPORT_ID
 
-# The controller sends BTSTATE over Bluetooth until it switches to full STATE reports
 IMPLEMENTS GAMEPAD 1
+  MAP_CMD RUMBLE SET_RUMBLE
+    MAP_PARAM STRONG LEFT
+      POLY_WRITE_CONVERSION 0 255
+    MAP_PARAM WEAK RIGHT
+      POLY_WRITE_CONVERSION 0 255
+  # The controller sends BTSTATE over Bluetooth until it switches to full STATE reports
 <% ["STATE", "BTSTATE"].each do |packet_name| %>
   MAP_TLM STATE <%= packet_name %>
     MAP_ITEM LEFT_X LEFT_X
@@ -59,6 +64,22 @@ IMPLEMENTS GAMEPAD 1
 <% end %>
 <% end %>
 <% end %>
+
+# The light bar. The controller doesn't report its color, so there is no telemetry to map.
+IMPLEMENTS LIGHT 0.1
+  # The blue SET_LIGHTBAR also has as its default
+  MAP_CMD ON SET_LIGHTBAR
+    SET_PARAM RED 0
+    SET_PARAM GREEN 0
+    SET_PARAM BLUE 255
+  MAP_CMD OFF SET_LIGHTBAR
+    SET_PARAM RED 0
+    SET_PARAM GREEN 0
+    SET_PARAM BLUE 0
+  MAP_CMD SET_COLOR SET_LIGHTBAR
+    MAP_PARAM RED RED
+    MAP_PARAM GREEN GREEN
+    MAP_PARAM BLUE BLUE
 
 IMPLEMENTS BATTERY 1
   MAP_TLM STATUS STATE

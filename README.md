@@ -44,9 +44,20 @@ function buttons on everything but the DualSense Edge.
 With the controller lying flat, X of the IMU is right, Y is up, and Z is toward you. Its values use the sensor's nominal scale
 instead of the controller's own calibration, so expect them to be off by a few percent.
 
+Every controller also accepts these standard commands:
+
+| Ontology | Command | Sent as |
+| --- | --- | --- |
+| GAMEPAD | GAMEPAD_RUMBLE | SET_RUMBLE |
+| LIGHT | LIGHT_ON, LIGHT_OFF, LIGHT_SET_COLOR | SET_LIGHTBAR |
+
+LIGHT_ON shows blue, because the controller doesn't say which color it had. Over Bluetooth, a DualSense only changes its light bar
+after SET_LIGHTBAR_SETUP. On DualSense firmware before 0x0215 (see FIRMWARE_INFO), GAMEPAD_RUMBLE does nothing. Send SET_RUMBLE
+with COMPATIBLE_VIBRATION ENABLED instead.
+
 ## Dashboards
 
-Both targets come with two dashboards, which use the standard Gamepad, Battery and IMU panels:
+Both targets come with two dashboards, which use the standard Gamepad, Battery, IMU and Light panels:
 
 | Dashboard | Shows |
 | --- | --- |
