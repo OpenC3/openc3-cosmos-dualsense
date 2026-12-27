@@ -29,14 +29,18 @@ PANEL GRAPH 0 8 12 6 "Sticks"
   ITEM <%= target_name %> GAMEPAD_STATE RIGHT_Y
 END
 
-PANEL GRAPH 0 14 6 6 "Rotation (raw)"
-  ITEM <%= target_name %> STATE GYRO_X
-  ITEM <%= target_name %> STATE GYRO_Y
-  ITEM <%= target_name %> STATE GYRO_Z
+PANEL IMU 0 14 6 8 "Motion"
+  TARGET <%= target_name %>
 END
 
-PANEL GRAPH 6 14 6 6 "Acceleration (raw)"
-  ITEM <%= target_name %> STATE ACCEL_X
-  ITEM <%= target_name %> STATE ACCEL_Y
-  ITEM <%= target_name %> STATE ACCEL_Z
+PANEL GRAPH 6 14 6 4 "Rotation"
+  ITEM <%= target_name %> IMU_STATUS GYRO_X
+  ITEM <%= target_name %> IMU_STATUS GYRO_Y
+  ITEM <%= target_name %> IMU_STATUS GYRO_Z
+END
+
+PANEL GRAPH 6 18 6 4 "Acceleration"
+  ITEM <%= target_name %> IMU_STATUS ACCEL_X
+  ITEM <%= target_name %> IMU_STATUS ACCEL_Y
+  ITEM <%= target_name %> IMU_STATUS ACCEL_Z
 END

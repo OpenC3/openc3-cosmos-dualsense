@@ -143,9 +143,9 @@ TELEMETRY DUALSENSE STATE LITTLE_ENDIAN "Full input report (USB report 0x01 / Bl
     STATE ON 1
   APPEND_ITEM RESERVED1 8 UINT
   APPEND_ITEM UNKNOWN_COUNTER 32 UINT
-  APPEND_ITEM GYRO_X 16 INT "Angular velocity pitch (uncalibrated, ~1024 counts per deg/s)"
-  APPEND_ITEM GYRO_Y 16 INT "Angular velocity yaw (uncalibrated, ~1024 counts per deg/s)"
-  APPEND_ITEM GYRO_Z 16 INT "Angular velocity roll (uncalibrated, ~1024 counts per deg/s)"
+  APPEND_ITEM GYRO_X 16 INT "Angular velocity pitch (uncalibrated, ~16.4 counts per deg/s)"
+  APPEND_ITEM GYRO_Y 16 INT "Angular velocity yaw (uncalibrated, ~16.4 counts per deg/s)"
+  APPEND_ITEM GYRO_Z 16 INT "Angular velocity roll (uncalibrated, ~16.4 counts per deg/s)"
   APPEND_ITEM ACCEL_X 16 INT "Acceleration X (uncalibrated, ~8192 counts per g)"
   APPEND_ITEM ACCEL_Y 16 INT "Acceleration Y (uncalibrated, ~8192 counts per g)"
   APPEND_ITEM ACCEL_Z 16 INT "Acceleration Z (uncalibrated, ~8192 counts per g)"

@@ -36,17 +36,21 @@ Every controller implements these standard ontologies, so anything written for t
 | --- | --- | --- |
 | GAMEPAD | GAMEPAD_STATE | STATE, or BTSTATE until the controller switches to full reports |
 | BATTERY | BATTERY_STATUS | STATE |
+| IMU | IMU_STATUS | STATE |
 
 Items the controller doesn't have or report are null: the mute button on the DualShock 4 and in BTSTATE, and the paddles and
 function buttons on everything but the DualSense Edge.
 
+With the controller lying flat, X of the IMU is right, Y is up, and Z is toward you. Its values use the sensor's nominal scale
+instead of the controller's own calibration, so expect them to be off by a few percent.
+
 ## Dashboards
 
-Both targets come with two dashboards, which use the standard Gamepad and Battery panels:
+Both targets come with two dashboards, which use the standard Gamepad, Battery and IMU panels:
 
 | Dashboard | Shows |
 | --- | --- |
-| Controller | Buttons, sticks, triggers, battery, what's plugged in, and graphs of the sticks, triggers and motion sensors |
+| Controller | Buttons, sticks, triggers, battery, what's plugged in, motion, and graphs |
 | Lights and Feedback | Commands for the lights and rumble, and for the DualSense's microphone and adaptive triggers |
 
 Over USB, a DualSense sends 250 packets a second and the graphs draw every one of them. Keep the dashboard's time range to a

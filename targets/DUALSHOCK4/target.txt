@@ -62,3 +62,18 @@ IMPLEMENTS BATTERY 1
       SEG_POLY_READ_CONVERSION 0 0
       SEG_POLY_READ_CONVERSION 16 1
       SEG_POLY_READ_CONVERSION 27 0
+
+# In the axes of the controller lying flat: X is right, Y is up, and Z is toward the player.
+# The scales are nominal, because every controller has its own calibration.
+IMPLEMENTS IMU 0.1
+  MAP_TLM STATUS STATE
+    # 2000 deg/s is 32768
+<% %w(X Y Z).each do |axis| %>
+    MAP_ITEM GYRO_<%= axis %> GYRO_<%= axis %>
+      POLY_READ_CONVERSION 0.0 0.06103515625
+<% end %>
+    # 9.80665 m/s^2 is 8192
+<% %w(X Y Z).each do |axis| %>
+    MAP_ITEM ACCEL_<%= axis %> ACCEL_<%= axis %>
+      POLY_READ_CONVERSION 0.0 0.00119710083
+<% end %>
