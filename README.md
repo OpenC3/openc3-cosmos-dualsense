@@ -64,9 +64,6 @@ Both targets come with two dashboards, which use the standard Gamepad, Battery, 
 | Controller | Buttons, sticks, triggers, battery, what's plugged in, motion, and graphs |
 | Lights and Feedback | Commands for the lights and rumble, and for the DualSense's microphone and adaptive triggers |
 
-Over USB, a DualSense sends 250 packets a second and the graphs draw every one of them. Keep the dashboard's time range to a
-few minutes, because longer ones use a lot of the browser's memory.
-
 ## DualSense Telemetry
 
 | Packet | Source |

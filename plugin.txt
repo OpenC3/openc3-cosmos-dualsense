@@ -21,8 +21,8 @@ TARGET DUALSENSE <%= dual_sense_target_name %>
   # the interface's UPDATE_INTERVAL. Both are 0.1 seconds by default.
   DECOM_UPDATE_INTERVAL 0.02
 
-# Read size must hold the 78 byte Bluetooth input report
-INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C <%= dual_sense_version == "5edge" ? "0x0DF2" : "0x0CE6" %> <%= dual_sense_serial_num %> 128
+# The controller sends all the time, so 5 seconds without a report means that it's gone
+INTERFACE DUAL_SENSE_INT dualsense_interface.py 0x054C <%= dual_sense_version == "5edge" ? "0x0DF2" : "0x0CE6" %> <%= dual_sense_serial_num %> 5.0
   # Runs on the bridge host next to the device: handles USB vs Bluetooth report formats,
   # CRCs and feature reports
   BRIDGE_PROTOCOL READ_WRITE dualsense_protocol.py
@@ -32,8 +32,8 @@ TARGET DUALSHOCK4 <%= dual_sense_target_name %>
   # the interface's UPDATE_INTERVAL. Both are 0.1 seconds by default.
   DECOM_UPDATE_INTERVAL 0.02
 
-# Read size must hold the 78 byte Bluetooth input report
-INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C <%= dual_sense_version == "4" ? "0x05C4" : "0x09CC" %> <%= dual_sense_serial_num %> 128
+# The controller sends all the time, so 5 seconds without a report means that it's gone
+INTERFACE DUAL_SENSE_INT dualsense_interface.py 0x054C <%= dual_sense_version == "4" ? "0x05C4" : "0x09CC" %> <%= dual_sense_serial_num %> 5.0
   # Runs on the bridge host next to the device: handles USB vs Bluetooth report formats,
   # CRCs and feature reports
   BRIDGE_PROTOCOL READ_WRITE dualshock4_protocol.py

@@ -14,12 +14,12 @@ import zlib
 from collections import deque
 
 from openc3.config.config_parser import ConfigParser
-from openc3.interfaces.protocols.protocol import Protocol
+from openc3.interfaces.protocols.hid_protocol import HidProtocol
 from openc3.utilities.logger import Logger
 
 
 # Handles the DualSense USB and Bluetooth report formats. Intended to be used as a
-# BRIDGE_PROTOCOL on a HidApiInterface so it runs next to the device where each
+# BRIDGE_PROTOCOL on a DualsenseInterface so it runs next to the device where each
 # read returns exactly one HID report.
 #
 # Reads:
@@ -33,7 +33,7 @@ from openc3.utilities.logger import Logger
 #   * Output report 0x02 (48 bytes) is sent as is over USB or wrapped in output
 #     report 0x31 with sequence number and CRC32 over Bluetooth
 #   * A single feature report id byte (0x05, 0x09, 0x20) requests that feature report
-class DualsenseProtocol(Protocol):
+class DualsenseProtocol(HidProtocol):
     USB_INPUT_REPORT_ID = 0x01
     USB_INPUT_REPORT_SIZE = 64
     BT_SIMPLE_INPUT_REPORT_SIZE = 10
@@ -62,7 +62,12 @@ class DualsenseProtocol(Protocol):
     #   controller to full STATE reports
     # allow_empty_data [True/False/None] See Protocol#initialize
     def __init__(self, enable_full_reports=True, allow_empty_data=None):
-        super().__init__(allow_empty_data)
+        # A command which is only a feature report id requests that report
+        output_reports = {
+            **dict.fromkeys(self.FEATURE_REPORT_SIZES, 1),
+            self.USB_OUTPUT_REPORT_ID: self.USB_OUTPUT_REPORT_SIZE,
+        }
+        super().__init__(output_reports=output_reports, allow_empty_data=allow_empty_data)
         self.enable_full_reports = ConfigParser.handle_true_false(enable_full_reports)
 
     def reset(self):
@@ -72,7 +77,6 @@ class DualsenseProtocol(Protocol):
         self.full_reports_requested = False
         self.full_reports_retry_time = 0.0
         self.feature_reports = deque()
-        self.write_buffer = b""
 
     def read_data(self, data, extra=None):
         if len(data) <= 0:
@@ -107,26 +111,14 @@ class DualsenseProtocol(Protocol):
 
         return ("STOP", extra)
 
-    def write_data(self, data, extra=None):
-        # The bridge delivers a byte stream so split it back into reports
-        data = self.write_buffer + bytes(data)
-        self.write_buffer = b""
-        while data:
-            report_id = data[0]
-            if report_id in self.FEATURE_REPORT_SIZES:
-                self.request_feature_report(report_id)
-                data = data[1:]
-            elif report_id == self.USB_OUTPUT_REPORT_ID:
-                if len(data) < self.USB_OUTPUT_REPORT_SIZE:
-                    self.write_buffer = data
-                    break
-                self.write_output_report(data[: self.USB_OUTPUT_REPORT_SIZE])
-                data = data[self.USB_OUTPUT_REPORT_SIZE :]
-            else:
-                # Unknown report, send it unmodified
-                self.interface.write_interface(data, extra)
-                break
-        return ("STOP", extra)
+    def write_report(self, report):
+        report_id = report[0]
+        if report_id in self.FEATURE_REPORT_SIZES:
+            self.request_feature_report(report_id)
+        elif report_id == self.USB_OUTPUT_REPORT_ID:
+            self.write_output_report(report)
+        else:
+            super().write_report(report)
 
     def write_output_report(self, report):
         if self.bluetooth:

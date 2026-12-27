@@ -17,7 +17,7 @@ from dualsense_protocol import DualsenseProtocol
 
 
 # Handles the DualShock 4 USB and Bluetooth report formats. Intended to be used as a
-# BRIDGE_PROTOCOL on a HidApiInterface so it runs next to the device where each
+# BRIDGE_PROTOCOL on a DualsenseInterface so it runs next to the device where each
 # read returns exactly one HID report.
 #
 # Reads:
