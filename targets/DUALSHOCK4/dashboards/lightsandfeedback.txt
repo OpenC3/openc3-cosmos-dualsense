@@ -1,4 +1,3 @@
-# Dashboards is a beta feature: this file format can change in any release
 DASHBOARD "<%= target_name %> Lights and Feedback"
   SETTING ICON mdi-vibrate
   SETTING COLOR "#4dacff"
