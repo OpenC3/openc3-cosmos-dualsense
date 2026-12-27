@@ -1,0 +1,42 @@
+# Dashboards is a beta feature: this file format can change in any release
+DASHBOARD "<%= target_name %> Controller"
+  SETTING ICON mdi-sony-playstation
+  SETTING COLOR "#4dacff"
+
+PANEL GAMEPAD 0 0 6 8
+  TARGET <%= target_name %>
+END
+
+PANEL BATTERY 6 0 3 4
+  TARGET <%= target_name %>
+END
+
+PANEL VALUES 9 0 3 4 "Connections"
+  ITEM <%= target_name %> STATE PLUGGED_USB_DATA
+  ITEM <%= target_name %> STATE PLUGGED_HEADPHONES
+  ITEM <%= target_name %> STATE MIC_MUTED
+END
+
+PANEL GRAPH 6 4 6 4 "Triggers"
+  ITEM <%= target_name %> GAMEPAD_STATE LEFT_TRIGGER
+  ITEM <%= target_name %> GAMEPAD_STATE RIGHT_TRIGGER
+END
+
+PANEL GRAPH 0 8 12 6 "Sticks"
+  ITEM <%= target_name %> GAMEPAD_STATE LEFT_X
+  ITEM <%= target_name %> GAMEPAD_STATE LEFT_Y
+  ITEM <%= target_name %> GAMEPAD_STATE RIGHT_X
+  ITEM <%= target_name %> GAMEPAD_STATE RIGHT_Y
+END
+
+PANEL GRAPH 0 14 6 6 "Rotation (raw)"
+  ITEM <%= target_name %> STATE GYRO_X
+  ITEM <%= target_name %> STATE GYRO_Y
+  ITEM <%= target_name %> STATE GYRO_Z
+END
+
+PANEL GRAPH 6 14 6 6 "Acceleration (raw)"
+  ITEM <%= target_name %> STATE ACCEL_X
+  ITEM <%= target_name %> STATE ACCEL_Y
+  ITEM <%= target_name %> STATE ACCEL_Z
+END

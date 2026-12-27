@@ -40,6 +40,18 @@ Every controller implements these standard ontologies, so anything written for t
 Items the controller doesn't have or report are null: the mute button on the DualShock 4 and in BTSTATE, and the paddles and
 function buttons on everything but the DualSense Edge.
 
+## Dashboards
+
+Both targets come with two dashboards, which use the standard Gamepad and Battery panels:
+
+| Dashboard | Shows |
+| --- | --- |
+| Controller | Buttons, sticks, triggers, battery, what's plugged in, and graphs of the sticks, triggers and motion sensors |
+| Lights and Feedback | Commands for the lights and rumble, and for the DualSense's microphone and adaptive triggers |
+
+Over USB, a DualSense sends 250 packets a second and the graphs draw every one of them. Keep the dashboard's time range to a
+few minutes, because longer ones use a lot of the browser's memory.
+
 ## DualSense Telemetry
 
 | Packet | Source |
