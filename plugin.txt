@@ -17,6 +17,9 @@ VARIABLE dual_sense_serial_num None
 
 <% if dual_sense_version == "5" or dual_sense_version == "5edge" %>
 TARGET DUALSENSE <%= dual_sense_target_name %>
+  # Lets dashboards show the sticks moving at up to 50 times a second, together with
+  # the interface's UPDATE_INTERVAL. Both are 0.1 seconds by default.
+  DECOM_UPDATE_INTERVAL 0.02
 
 # Read size must hold the 78 byte Bluetooth input report
 INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C <%= dual_sense_version == "5edge" ? "0x0DF2" : "0x0CE6" %> <%= dual_sense_serial_num %> 128
@@ -25,6 +28,9 @@ INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C <%= dual_sense_version == "
   BRIDGE_PROTOCOL READ_WRITE dualsense_protocol.py
 <% else %>
 TARGET DUALSHOCK4 <%= dual_sense_target_name %>
+  # Lets dashboards show the sticks moving at up to 50 times a second, together with
+  # the interface's UPDATE_INTERVAL. Both are 0.1 seconds by default.
+  DECOM_UPDATE_INTERVAL 0.02
 
 # Read size must hold the 78 byte Bluetooth input report
 INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C <%= dual_sense_version == "4" ? "0x05C4" : "0x09CC" %> <%= dual_sense_serial_num %> 128
@@ -36,3 +42,4 @@ INTERFACE DUAL_SENSE_INT hid_api_interface.py 0x054C <%= dual_sense_version == "
   PROTOCOL READ_WRITE openc3/interfaces/protocols/fixed_protocol.py 1
   MAP_TARGET <%= dual_sense_target_name %>
   BRIDGE <%= bridge_name %>
+  OPTION UPDATE_INTERVAL 0.02
