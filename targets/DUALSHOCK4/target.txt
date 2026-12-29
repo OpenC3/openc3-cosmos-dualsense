@@ -57,7 +57,7 @@ IMPLEMENTS GAMEPAD 1
 <% end %>
 
 # The light bar. The controller doesn't report its color, so there is no telemetry to map.
-IMPLEMENTS LIGHT 0.1
+IMPLEMENTS LIGHT 1
   # The blue SET_LIGHTBAR also has as its default
   MAP_CMD ON SET_LIGHTBAR
     SET_PARAM RED 0
