@@ -1,0 +1,34 @@
+DASHBOARD "<%= target_name %> Lights and Feedback"
+  SETTING ICON mdi-vibrate
+  SETTING COLOR "#4dacff"
+
+PANEL GAMEPAD 0 0 6 11
+  TARGET <%= target_name %>
+END
+
+PANEL LIGHT 6 0 3 6 "Light bar"
+  TARGET <%= target_name %>
+END
+
+PANEL COMMAND 9 0 3 7 "Rumble"
+  COMMAND <%= target_name %> SET_RUMBLE
+  PARAMETER RIGHT 128
+  PARAMETER LEFT 128
+  SETTING CONFIRM CLICK
+END
+
+PANEL COMMAND 9 7 3 4 "Stop rumble"
+  COMMAND <%= target_name %> SET_RUMBLE
+  PARAMETER RIGHT 0
+  PARAMETER LEFT 0
+  SETTING HIDE RIGHT LEFT
+  SETTING CONFIRM CLICK
+END
+
+PANEL COMMAND 6 6 3 5 "Blink"
+  COMMAND <%= target_name %> SET_LIGHTBAR_BLINK
+  PARAMETER ON_TIME 50
+  PARAMETER OFF_TIME 50
+  SETTING DETAILS "In units of 10 ms. Set both to 0 to stop."
+  SETTING CONFIRM CLICK
+END

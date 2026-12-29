@@ -1,8 +1,45 @@
+VARIABLE_BRIDGE
 VARIABLE dual_sense_target_name DUALSENSE
-VARIABLE dual_sense_hostname host.docker.internal
-VARIABLE dual_sense_port 2951
+VARIABLE dual_sense_version 5
+  VARIABLE_STATE "DualSense (PS5)" 5
+  VARIABLE_STATE "DualSense Edge (PS5)" 5edge
+  VARIABLE_STATE "DualShock 4 v1 (PS4)" 4
+  VARIABLE_STATE "DualShock 4 v2 (PS4)" 4v2
+VARIABLE dual_sense_serial_num None
+  VARIABLE_DISCOVERY openc3.discovery.hid_discovery 0x054C 0x05C4
+    VARIABLE_DISCOVERY_SET dual_sense_version 4
+  VARIABLE_DISCOVERY openc3.discovery.hid_discovery 0x054C 0x09CC
+    VARIABLE_DISCOVERY_SET dual_sense_version 4v2
+  VARIABLE_DISCOVERY openc3.discovery.hid_discovery 0x054C 0x0CE6
+    VARIABLE_DISCOVERY_SET dual_sense_version 5
+  VARIABLE_DISCOVERY openc3.discovery.hid_discovery 0x054C 0x0DF2
+    VARIABLE_DISCOVERY_SET dual_sense_version 5edge
 
+<% if dual_sense_version == "5" or dual_sense_version == "5edge" %>
 TARGET DUALSENSE <%= dual_sense_target_name %>
+  # Lets dashboards show the sticks moving at up to 50 times a second, together with
+  # the interface's UPDATE_INTERVAL. Both are 0.1 seconds by default.
+  DECOM_UPDATE_INTERVAL 0.02
 
-INTERFACE DUAL_SENSE_INT tcpip_client_interface.rb <%= dual_sense_hostname %> <%= dual_sense_port %> <%= dual_sense_port %> 10.0 nil FIXED 1
+# The controller sends all the time, so 5 seconds without a report means that it's gone
+INTERFACE DUAL_SENSE_INT dualsense_interface.py 0x054C <%= dual_sense_version == "5edge" ? "0x0DF2" : "0x0CE6" %> <%= dual_sense_serial_num %> 5.0
+  # Runs on the bridge host next to the device: handles USB vs Bluetooth report formats,
+  # CRCs and feature reports
+  BRIDGE_PROTOCOL READ_WRITE dualsense_protocol.py
+<% else %>
+TARGET DUALSHOCK4 <%= dual_sense_target_name %>
+  # Lets dashboards show the sticks moving at up to 50 times a second, together with
+  # the interface's UPDATE_INTERVAL. Both are 0.1 seconds by default.
+  DECOM_UPDATE_INTERVAL 0.02
+
+# The controller sends all the time, so 5 seconds without a report means that it's gone
+INTERFACE DUAL_SENSE_INT dualsense_interface.py 0x054C <%= dual_sense_version == "4" ? "0x05C4" : "0x09CC" %> <%= dual_sense_serial_num %> 5.0
+  # Runs on the bridge host next to the device: handles USB vs Bluetooth report formats,
+  # CRCs and feature reports
+  BRIDGE_PROTOCOL READ_WRITE dualshock4_protocol.py
+<% end %>
+  # Reframes the byte stream from the bridge. All packets are identified by the first byte
+  PROTOCOL READ_WRITE openc3/interfaces/protocols/fixed_protocol.py 1
   MAP_TARGET <%= dual_sense_target_name %>
+  BRIDGE <%= bridge_name %>
+  OPTION UPDATE_INTERVAL 0.02
